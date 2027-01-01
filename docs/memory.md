@@ -5,9 +5,9 @@ Current state only. Update at the end of each session. No secret values here.
 ## 1. State (2027-01-01)
 
 - Phases 1 and 2 are built and work locally: 3 migrations (10 tables), sign-up with Gmail, email code, sign-in, password reset, sign-out, waiting screen, first-MD command. 154 automated tests pass (120 API and database, 34 app). The full flow was tried in the browser.
-- Open from Phase 1: GitHub repository and first CI run (the Docker image is built only there; its steps were rehearsed locally without Docker), Oracle Object Storage check, run on a real Android phone.
+- Open from Phase 1: first CI run (the Docker image is built only there; its steps were rehearsed locally without Docker), Oracle Object Storage check, run on a real Android phone.
 - Open from Phase 2: real emails (Q7; until then they are files in `apps/api/.mail`), profile picture at sign-up (needs Object Storage), run on a real Android phone.
-- Git repository exists on the development PC only. Nothing is committed.
+- Work is committed on `main`. GitHub repository: `Abdullah-Siddique-Dev/iqamat_app`.
 - PostgreSQL 18.7 runs on the development PC from `../pgsql`, on `127.0.0.1:5432` only. Passwords: `../pgsql/pgpass.conf` and `apps/api/.env`, both outside Git.
 - The rest of the schema in `database.md` was run once and tested (55 tables, 92 checks), and becomes migrations phase by phase.
 - Next: Phase 3. Blocked by Q12, Q21, Q26.
@@ -72,4 +72,4 @@ Answer moves the row to §2.
 - Development PC (checked 2026-12-31): 7.9 GB RAM (Docker Desktop minimum is 8 GB), 5.3 GB free on C, 129 GB free on D. Keep large tools on D.
 - The disk of the development PC is slow: the first test or app start after a restart can take a minute. That is not a hang.
 - Versions are held back on purpose: TypeScript 6.0 (Expo 58 and typescript-eslint do not support 7), React Native 0.88 (the version of Expo 58), ESLint 9 (Expo's plugins do not support 10).
-- `npm audit` reports 5 moderate advisories (`glob`, `minimatch`) in the migration and Expo build tools. They need untrusted file patterns, which we never pass. Do not run `npm audit fix --force`: it downgrades Expo.
+- `npm audit` (2027-01-01): 25 advisories. 4 high (`parse5`) are in test tools only, not in the API or the app. 21 moderate (`glob`, `minimatch`) are in the migration and Expo build tools and need untrusted file patterns, which we never pass. Do not run `npm audit fix --force`: it makes breaking version changes.
