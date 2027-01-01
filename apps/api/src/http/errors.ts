@@ -15,3 +15,4 @@ export class AppError extends Error {
 
 export const notFound = () => new AppError(404, 'not_found', 'Not found');
 export const unauthenticated = () => new AppError(401, 'unauthenticated', 'Sign in again');
+export const forbidden = () => new AppError(403, 'forbidden', 'You are not allowed to do this');

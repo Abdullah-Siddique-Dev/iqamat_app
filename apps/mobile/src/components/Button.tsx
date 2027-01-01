@@ -5,25 +5,32 @@ interface ButtonProps {
   label: string;
   onPress: () => void;
   /** `link` is for the less important choices on a screen. */
-  kind?: 'primary' | 'link';
+  kind?: 'primary' | 'link' | 'danger';
   busy?: boolean;
+  disabled?: boolean;
 }
 
-export function Button({ label, onPress, kind = 'primary', busy = false }: ButtonProps) {
+export function Button({ label, onPress, kind = 'primary', busy = false, disabled = false }: ButtonProps) {
   const primary = kind === 'primary';
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: busy, busy }}
-      disabled={busy}
+      accessibilityState={{ disabled: busy || disabled, busy }}
+      disabled={busy || disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, primary && styles.primary, pressed && (primary ? styles.primaryPressed : styles.linkPressed)]}
+      style={({ pressed }) => [
+        styles.button,
+        primary && styles.primary,
+        kind === 'danger' && styles.danger,
+        disabled && styles.disabled,
+        pressed && (primary ? styles.primaryPressed : styles.otherPressed),
+      ]}
     >
       {busy ? (
         <ActivityIndicator color={primary ? colors.onPrimary : colors.primary} />
       ) : (
-        <Text style={[styles.label, !primary && styles.linkLabel]}>{label}</Text>
+        <Text style={[styles.label, !primary && styles.linkLabel, kind === 'danger' && styles.dangerLabel]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -39,7 +46,10 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: colors.primary },
   primaryPressed: { backgroundColor: colors.primaryPressed },
-  linkPressed: { backgroundColor: colors.surface },
+  danger: { borderWidth: 1, borderColor: colors.dangerText },
+  disabled: { opacity: 0.5 },
+  otherPressed: { backgroundColor: colors.border },
   label: { color: colors.onPrimary, fontSize: fontSize.md, fontWeight: '700', textAlign: 'center' },
   linkLabel: { color: colors.primary },
+  dangerLabel: { color: colors.dangerText },
 });

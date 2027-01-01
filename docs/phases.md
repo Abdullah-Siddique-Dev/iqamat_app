@@ -30,7 +30,7 @@
 
 - Requirements: L1.
 - Tables: `roles`, `cards`, `dars_areas`, `users`, `files`, `user_credentials`, `departments`, `department_members`; seeds.
-- Work: private Git repository, workspaces, TypeScript, lint, tests, CI with PostgreSQL 18; Dockerfile built in CI; `.env.example`; API skeleton with health checks; Expo skeleton; database roles; storage spike.
+- Work: Git repository, workspaces, TypeScript, lint, tests, CI with PostgreSQL 18; Dockerfile built in CI; `.env.example`; API skeleton with health checks; Expo skeleton; database roles; storage spike.
 - **Done when:** clean clone starts with documented commands; migrations apply to an empty database; API connects as `iqamat_api`; CI green.
 
 ## 2. Authentication
@@ -47,7 +47,7 @@
 - Tables: `card_change_requests`, `role_change_requests`, `user_permissions`, `audit_log`.
 - Work: actor loading, policy layer, approval queue, roles, cards, permissions, history, account deletion design (Q21).
 - Old rules: `approve_user`, `reject_user`, `delete_user`, `set_user_role`, `set_user_card`, `request_card_change`, `decide_card_change`, `request_role_change`, `decide_role_change`, `grant_permission`, `revoke_permission`, `has_permission`, `is_md`, `write_audit`, `search_people`.
-- **Done when:** permission matrix passes for 11 roles, allow and deny; audit entries verified; Q12, Q21, Q26 decided.
+- **Done when:** permission matrix passes for 11 roles, allow and deny; audit entries verified; Q12, Q21, Q26 decided. **Done 2027-01-01** except the run on a real Android phone. Of D6, area statistics and member progress follow in Phase 9.
 
 ## 4. Profiles and hierarchy
 
@@ -115,5 +115,6 @@
 
 - Requirements: PL1.
 - Work: regression, permission audit, security review, load check, backup and restore drill, monitoring.
-- Play Store: privacy policy, account deletion, listing, data-safety form, demo account, closed test. Verify Google's current rules.
-- **Done when:** restore proven; no open critical or high issues; release approved; Q16, Q17, Q23, Q35 decided.
+- Account deletion request from a public web page (Google Play requires a way outside the app, checked 2027-01-01).
+- Play Store: privacy policy, listing, data-safety form, demo account, closed test. Verify Google's current rules.
+- **Done when:** restore proven; no open critical or high issues; release approved; Q16, Q17, Q23, Q35, Q37 decided.

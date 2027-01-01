@@ -17,16 +17,19 @@ afterEach(() => client.query('rollback'));
 
 const addPerson = (email: string, verified: boolean) =>
   client.query(
-    "insert into users (email, full_name, email_verified_at) values ($1, 'Test', case when $2 then now() end)",
+    `insert into users (email, full_name, requested_card_id, email_verified_at)
+     values ($1, 'Test', 7, case when $2 then now() end)`,
     [email, verified],
   );
 
 describe('createMd', () => {
-  it('approves a confirmed person as MD', async () => {
+  it('approves a confirmed person as MD, with the card asked for, and records it', async () => {
     await addPerson('first@gmail.com', true);
     await createMd(client, 'First@gmail.com');
-    const { rows } = await client.query("select status, role_key from users where email = 'first@gmail.com'");
-    expect(rows[0]).toEqual({ status: 'approved', role_key: 'md' });
+    const { rows } = await client.query<{ id: string }>("select id, status, role_key, card_id from users where email = 'first@gmail.com'");
+    expect(rows[0]).toMatchObject({ status: 'approved', role_key: 'md', card_id: 7 });
+    const history = await client.query('select action, actor_id from audit_log where subject_id = $1', [rows[0]?.id]);
+    expect(history.rows).toEqual([{ action: 'user_approved', actor_id: null }]);
   });
 
   it('works only once', async () => {

@@ -21,6 +21,11 @@ describe('pool', () => {
     const result = await pool.query("select date '2026-03-01' as day, 9007199254740993::bigint as id");
     expect(result.rows[0]).toEqual({ day: '2026-03-01', id: '9007199254740993' });
   });
+
+  it('returns instants as ISO text in UTC', async () => {
+    const result = await pool.query("select timestamptz '2026-03-01 10:00:00.5+05' as at");
+    expect(result.rows[0]).toEqual({ at: '2026-03-01T05:00:00.500Z' });
+  });
 });
 
 describe('withTx', () => {

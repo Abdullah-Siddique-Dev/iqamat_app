@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import type {
   CardOption,
   EmailOnly,
-  Me,
   ResetPassword,
   Session,
   SignIn,
@@ -16,6 +15,7 @@ import type { Pool } from '../../db/pool';
 import { withTx } from '../../db/tx';
 import { AppError, unauthenticated } from '../../http/errors';
 import type { Mail, Mailer } from '../../mail/mailer';
+import { type Actor, toMe } from '../users/users.policy';
 import { accountExistsMail, resetPasswordMail, verifyEmailMail } from './auth.mails';
 import * as repo from './auth.repository';
 import { CODE_MINUTES, type CodePurpose, displayCode, hashCode, newCode } from './codes';
@@ -32,7 +32,6 @@ export interface AuthDeps {
 
 const invalidCredentials = () => new AppError(401, 'invalid_credentials', 'The email or password is wrong');
 const invalidCode = () => new AppError(400, 'invalid_code', 'The code is wrong or has expired');
-const toMe = ({ id, email, fullName, status, roleKey }: Me): Me => ({ id, email, fullName, status, roleKey });
 
 export function createAuthService({ pool, logger, mailer, tokens, codeSecret }: AuthDeps) {
   /** Not awaited: the time an email takes would reveal whether the account exists. People can ask for a new code. */
@@ -56,7 +55,7 @@ export function createAuthService({ pool, logger, mailer, tokens, codeSecret }: 
     return { accessToken: await tokens.signAccess(userId, sessionId), refreshToken };
   }
 
-  const openSession = async (db: Db, user: Me): Promise<Session> => ({
+  const openSession = async (db: Db, user: Actor): Promise<Session> => ({
     ...(await issueTokens(db, user.id, randomUUID())),
     user: toMe(user),
   });
@@ -156,7 +155,7 @@ export function createAuthService({ pool, logger, mailer, tokens, codeSecret }: 
       });
     },
 
-    sessionUser: async (accessToken: string): Promise<Me | null> => {
+    sessionUser: async (accessToken: string): Promise<Actor | null> => {
       const claims = await tokens.readAccess(accessToken);
       return claims && repo.findSessionUser(pool, claims.sub, claims.sid);
     },

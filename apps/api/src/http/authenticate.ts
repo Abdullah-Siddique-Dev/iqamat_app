@@ -1,13 +1,12 @@
-import type { Me } from '@iqamat/contracts';
 import type { Request, RequestHandler } from 'express';
-import { canUseApp } from '../modules/auth/auth.policy';
 import type { AuthService } from '../modules/auth/auth.service';
+import { type Actor, canUseApp } from '../modules/users/users.policy';
 import { AppError, unauthenticated } from './errors';
 
-const actors = new WeakMap<Request, Me>();
+const actors = new WeakMap<Request, Actor>();
 
 /** The signed-in person. Throws when the route is not behind `authenticate`. */
-export function currentActor(req: Request): Me {
+export function currentActor(req: Request): Actor {
   const actor = actors.get(req);
   if (!actor) throw unauthenticated();
   return actor;

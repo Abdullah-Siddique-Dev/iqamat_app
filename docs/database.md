@@ -194,6 +194,8 @@ create index email_tokens_user_idx on email_tokens (user_id);
 
 ### Phase 3: roles, permissions, history
 
+`users.deletion_requested_at` and the blocked `truncate` are additions made for Q21 and F1.
+
 ```sql
 create table card_change_requests (
   id                bigint generated always as identity primary key,
@@ -211,7 +213,7 @@ create unique index card_change_requests_pending_uq
 create table role_change_requests (
   id             bigint generated always as identity primary key,
   target_user_id uuid not null references users (id) on delete cascade,
-  kind           text not null check (kind in ('change','remove')), -- C1, Q26
+  kind           text not null check (kind in ('change','remove')), -- C1
   requested_role text references roles (key),
   requested_by   uuid references users (id) on delete set null,
   status         text not null default 'pending' check (status in ('pending','approved','rejected')),
@@ -243,6 +245,11 @@ create table audit_log (
 );
 create index audit_log_created_idx on audit_log (created_at desc);
 create index audit_log_subject_idx on audit_log (subject_type, subject_id);
+-- History can be added to, never changed.
+revoke update, delete, truncate on audit_log from iqamat_api;
+
+-- The person asked for deletion; the MD carries it out (Q21).
+alter table users add column deletion_requested_at timestamptz;
 ```
 
 ### Phase 5: events
@@ -804,12 +811,6 @@ First migration, run as `iqamat_owner` (roles and passwords are created outside 
 grant usage on schema public to iqamat_api;
 alter default privileges in schema public
   grant select, insert, update, delete on tables to iqamat_api;
-```
-
-In the migration that creates `audit_log`:
-
-```sql
-revoke update, delete on audit_log from iqamat_api;
 ```
 
 ## 4. Not designed

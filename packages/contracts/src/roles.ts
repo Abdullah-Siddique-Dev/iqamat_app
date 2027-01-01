@@ -17,3 +17,8 @@ export const ROLE_KEYS = [
 
 export const roleKeySchema = z.enum(ROLE_KEYS);
 export type RoleKey = z.infer<typeof roleKeySchema>;
+
+/** The MD role is never given in the app (prd.md §5). */
+export const assignableRoleSchema = roleKeySchema.exclude(['md']);
+export type AssignableRole = z.infer<typeof assignableRoleSchema>;
+export const ASSIGNABLE_ROLES = assignableRoleSchema.options;

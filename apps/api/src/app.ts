@@ -7,11 +7,14 @@ import { authenticate, requireApproved } from './http/authenticate';
 import { cors } from './http/cors';
 import { errorHandler, notFoundHandler } from './http/errorHandler';
 import type { Mailer } from './mail/mailer';
+import { auditRoutes } from './modules/audit/audit.routes';
 import { authRoutes } from './modules/auth/auth.routes';
 import { createAuthService } from './modules/auth/auth.service';
 import { createTokens, type TokenSecrets } from './modules/auth/tokens';
+import { cardsRoutes } from './modules/cards/cards.routes';
 import { healthRoutes } from './modules/health/health.routes';
-import { ownStatusRoutes } from './modules/users/users.routes';
+import { rolesRoutes } from './modules/roles/roles.routes';
+import { ownStatusRoutes, usersRoutes } from './modules/users/users.routes';
 
 export interface AppDeps {
   pool: Pool;
@@ -66,6 +69,7 @@ export function createApp({ pool, logger, mailer, secrets, corsOrigins = [], tru
   v1.use(ownStatusRoutes());
   v1.use(requireApproved);
   // Feature modules go below this line, so a forgotten check still leaves them closed to strangers.
+  v1.use(usersRoutes(pool), rolesRoutes(pool), cardsRoutes(pool), auditRoutes(pool));
   app.use('/api/v1', v1);
 
   app.use(notFoundHandler);

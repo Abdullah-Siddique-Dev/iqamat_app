@@ -4,13 +4,15 @@ Current state only. Update at the end of each session. No secret values here.
 
 ## 1. State (2027-01-01)
 
-- Phases 1 and 2 are built and work locally: 3 migrations (10 tables), sign-up with Gmail, email code, sign-in, password reset, sign-out, waiting screen, first-MD command. 154 automated tests pass (120 API and database, 34 app). The full flow was tried in the browser.
-- Open from Phase 1: first CI run (the Docker image is built only there; its steps were rehearsed locally without Docker), Oracle Object Storage check, run on a real Android phone.
-- Open from Phase 2: real emails (Q7; until then they are files in `apps/api/.mail`), profile picture at sign-up (needs Object Storage), run on a real Android phone.
-- Work is committed on `main`. GitHub repository: `Abdullah-Siddique-Dev/iqamat_app`.
+- Phases 1 to 3 are built and work locally: 4 migrations (14 tables). Phase 3: sign-up decisions, roles, cards, extra permissions, role and card requests, deletion requests, history. 246 automated tests pass (192 API and database, 54 app). The main flows were tried in the browser.
+- CI passed for Phases 1 and 2 (all four jobs, Docker image included). Phase 3 is on the branch `feat/3-users-roles-permissions`; CI has not run on it yet.
+- Open from every phase: run on a real Android phone. Open from Phase 1: Oracle Object Storage check.
+- Open from Phase 2: real emails (Q7; until then they are files in `apps/api/.mail`), profile picture at sign-up (needs Object Storage).
+- The extra permissions `assign_card_tasks` and `generate_reports` can be given but do nothing until Phases 7 and 11.
+- Phases 1 and 2 are on `main`. GitHub repository: `Abdullah-Siddique-Dev/iqamat_app` (public).
 - PostgreSQL 18.7 runs on the development PC from `../pgsql`, on `127.0.0.1:5432` only. Passwords: `../pgsql/pgpass.conf` and `apps/api/.env`, both outside Git.
 - The rest of the schema in `database.md` was run once and tested (55 tables, 92 checks), and becomes migrations phase by phase.
-- Next: Phase 3. Blocked by Q12, Q21, Q26.
+- Next: Phase 4. Blocked by Q13, Q15 (Trainee layout), Q33.
 
 ## 2. Decisions (owner, 2026-12-31)
 
@@ -41,6 +43,10 @@ Current state only. Update at the end of each session. No secret values here.
 | Defaults C1–C14 approved as written in `prd.md` §7 (2027-01-01) | Q2 |
 | Sign-up with Gmail addresses only (C10, 2027-01-01) | Q9 |
 | No phone sign-up in version 1 (J2 deferred, 2027-01-01) | Q8 |
+| The GitHub repository is public (2027-01-01) | |
+| The MD holds a card like everybody else (2027-01-01) | Q12 |
+| A person whose role is removed becomes a General Member (2027-01-01) | Q26 |
+| Account deletion: the person sends a request, the MD carries it out; no "refuse" (2027-01-01) | Q21 |
 
 ## 3. Open questions
 
@@ -50,16 +56,14 @@ Answer moves the row to §2.
 |---|---|---|
 | Q7 | Email provider for verification and reset? | Real sign-ups |
 | Q36 | Approve: password 10 to 128 characters, and the other values in `architecture.md` §6? | Production |
-| Q12 | Does the MD hold a card? (PDF: everyone has two roles) | Phase 3 |
+| Q37 | May people who wait for approval or were rejected ask for deletion in the app? Google Play asks for a deletion path for every account; today they see only status and sign-out, and the MD can delete them | Google Play release |
 | Q13 | May committee members see their head's card? | Phase 4 |
 | Q14 | May HR Members request meetings with the MD? | Phase 6 |
 | Q15 | PDF §9: approve Trainee and HR Head layouts, HR Head level, card-task targeting (design: card, tier, people) | Phases 4, 7, 11 |
 | Q16 | OCI VM shape (Arm or x86), region, domain name? | Phase 13 |
 | Q17 | Google Play account: personal or organization? | Phase 13 |
 | Q19 | Push notification provider? | Phase 12 |
-| Q21 | Google Play requires users to be able to request account deletion; the PDF lets only the MD delete. Self-delete, or a request the MD approves? Check current Play policy | Phase 3 |
 | Q23 | Provide logo files (placeholder icon until then) | Phase 13 |
-| Q26 | After a role is removed, what is the person: General Member or blocked? | Phase 3 |
 | Q27 | What does task status "approval required" mean: proposal awaiting approval, or submission awaiting review? | Phase 7 |
 | Q28 | Keep the MD's personal to-do list (not in the PDF)? | Phase 7 |
 | Q29 | Hiring final approval: MD and DG both, or either? | Phase 11 |

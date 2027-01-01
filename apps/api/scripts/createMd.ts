@@ -1,4 +1,5 @@
 import { createPool } from '../src/db/pool';
+import { withTx } from '../src/db/tx';
 import { createMd } from '../src/modules/users/createMd';
 
 const databaseUrl = process.env['DATABASE_URL'];
@@ -8,7 +9,7 @@ if (!email) throw new Error('Usage: create-md <email>');
 
 const pool = createPool(databaseUrl);
 try {
-  await createMd(pool, email);
+  await withTx(pool, (tx) => createMd(tx, email));
   console.log('Done. This person is now the MD.');
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);

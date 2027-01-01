@@ -50,7 +50,9 @@ app/
     (tabs)/    home, events, areas, progress, more
     meetings/  tasks/  card-tasks/  research/  opportunities/
     team/      stats/  media/
-    admin/     approvals, members, cards, departments, areas, history
+    my-card, account
+    admin/     sign-ups, members, people/[id], card-requests, role-requests,
+               deletion-requests, cards, history; later departments, areas
 ```
 
 Home: General Member → member dashboard (G1). Committee and above with a technical dashboard → it comes first (K1).
