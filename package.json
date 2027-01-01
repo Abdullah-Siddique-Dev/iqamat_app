@@ -1,0 +1,23 @@
+{
+  "name": "iqamat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=24 <25" },
+  "scripts": {
+    "dev:api": "npm run dev -w @iqamat/api",
+    "dev:mobile": "npm run start -w @iqamat/mobile",
+    "db:migrate": "npm run migrate -w @iqamat/api",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p database",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0"
+  }
+}

@@ -1,0 +1,74 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test -w @iqamat/mobile
+      - run: npx expo export --platform android
+        working-directory: apps/mobile
+        env:
+          EXPO_PUBLIC_API_URL: http://127.0.0.1:4000
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      # Throwaway values for a database that exists only during this job.
+      PGPASSWORD: ci
+      TEST_DATABASE_URL: postgresql://iqamat_api:ci_api@127.0.0.1:5432/iqamat_test
+      TEST_MIGRATION_DATABASE_URL: postgresql://iqamat_owner:ci_owner@127.0.0.1:5432/iqamat_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: >-
+          psql -h 127.0.0.1 -U postgres -v owner_password=ci_owner -v api_password=ci_api
+          -f database/bootstrap/roles.sql -c 'create database iqamat_test owner iqamat_owner'
+      - run: npm test -w @iqamat/api
+      - run: npm run build -w @iqamat/api
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f infra/api.Dockerfile -t iqamat-api .
+      - name: The image refuses to start without configuration
+        run: |
+          if out=$(docker run --rm iqamat-api 2>&1); then echo "started without configuration"; exit 1; fi
+          echo "$out" | grep -q 'Missing or invalid environment variables'
