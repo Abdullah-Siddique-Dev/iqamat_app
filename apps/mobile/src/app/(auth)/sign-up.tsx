@@ -78,10 +78,12 @@ export default function SignUpScreen() {
         autoComplete="new-password"
       />
       <CardPicker
+        label={strings.fields.card}
         cards={cards.data}
         selectedId={form.values.requestedCardId}
         onSelect={(id) => form.set('requestedCardId', id)}
         error={form.errors.requestedCardId}
+        hint={strings.fields.cardHint}
       />
       <Button label={strings.signUp.submit} onPress={submit} busy={signUp.isPending} />
       <Button kind="link" label={strings.signUp.signIn} onPress={() => router.dismissTo('/sign-in')} />

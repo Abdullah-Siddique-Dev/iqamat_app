@@ -1,21 +1,23 @@
 import { CARD_TIERS, type CardOption } from '@iqamat/contracts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { strings } from '@/i18n/en';
 import { colors, fontSize, radius, spacing, touchTarget } from '@/theme/theme';
 
 interface CardPickerProps {
+  label: string;
   cards: CardOption[];
   selectedId: number | undefined;
   onSelect: (id: number) => void;
   error?: string;
+  /** Shown until a card with a description is chosen. */
+  hint?: string;
 }
 
 /** One row per tier. Shows the card's name, because the admin can rename cards. */
-export function CardPicker({ cards, selectedId, onSelect, error }: CardPickerProps) {
+export function CardPicker({ label, cards, selectedId, onSelect, error, hint }: CardPickerProps) {
   const selected = cards.find((card) => card.id === selectedId);
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={strings.fields.card} style={styles.group}>
-      <Text style={styles.label}>{strings.fields.card}</Text>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.group}>
+      <Text style={styles.label}>{label}</Text>
       {CARD_TIERS.map((tier) => (
         <View key={tier} style={styles.row}>
           {cards
@@ -38,7 +40,7 @@ export function CardPicker({ cards, selectedId, onSelect, error }: CardPickerPro
         </View>
       ))}
       <Text accessibilityLiveRegion="polite" style={[styles.note, error !== undefined && styles.error]}>
-        {error ?? selected?.description ?? strings.fields.cardHint}
+        {error ?? selected?.description ?? hint}
       </Text>
     </View>
   );

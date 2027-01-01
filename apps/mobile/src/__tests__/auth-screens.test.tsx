@@ -221,6 +221,7 @@ describe('signed in', () => {
     api.on('GET /me', ok(person({ status: 'approved', roleKey: 'md' })));
     await open();
     await title(strings.home.welcome('Amina'));
+    await press(strings.account.title);
     await press(strings.common.signOut);
     api.on('POST /auth/sign-in', ok(sessionFor(person({ id: '7d1f8a3e-6c1b-4a52-9a55-0f6a2f1f7c22', fullName: 'Bilal' }))));
     await fillSignIn();

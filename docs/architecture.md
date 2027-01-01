@@ -55,24 +55,25 @@ A module calls another module through its service.
 PostgreSQL holds no permission logic, so a missing check is an open endpoint.
 
 1. `authenticate`: verify the access token; take only the user id from it.
-2. Load the actor from the database on every request: status, role, permissions, card, area, departments.
+2. Load the actor from the database on every request: status, role, permissions. Phase 4 adds area and departments.
 3. `requireApproved`: `pending` and `rejected` reach only their status and sign-out.
 4. Service calls the policy with actor and resource. Default deny.
 5. List queries filter by scope in SQL, never after fetching.
 
 ```ts
-type Actor = {
+type Actor = {            // apps/api/src/modules/users/users.policy.ts
   id: string;
+  email: string;
+  fullName: string;
   status: 'pending' | 'approved' | 'rejected';
   roleKey: RoleKey | null;
   permissions: PermissionKey[];
-  cardId: number | null;
-  darsAreaId: string | null;
-  memberOf: string[];   // department ids
-  headOf: string[];
-  traineeOf: string[];
+  // Phase 4: darsAreaId, memberOf, headOf, traineeOf
 };
 ```
+
+- `GET /me` returns `can`: what the person may do. `GET /users/:id` returns `can` for that one person. The app shows or hides with it; it holds no rules of its own.
+- A person the caller may not see is answered with 404, not 403.
 
 Rules to implement: `prd.md` §5. Every protected action has an allow test and a deny test.
 
@@ -87,7 +88,7 @@ Rules to implement: `prd.md` §5. Every protected action has an allow test and a
 | Audited action | Audit row in the same transaction |
 | Unique index violation | Map to 409; the index is the backstop, not the message |
 | Email and push | Send after commit |
-| Role change | Vacate department headships in the same transaction |
+| Role change | In the same transaction: head and Trainee places become vacant, department memberships of the person end. Members of a head stay (C15) |
 
 | `pg` behaviour | Rule |
 |---|---|
@@ -142,8 +143,10 @@ Flow: sign up → confirm email → `pending` → MD approves → access.
 
 | Endpoint example |
 |---|
-| `POST /api/v1/admin/users/:userId/approve` |
+| `POST /api/v1/users/:userId/approve` |
+| `PUT /api/v1/users/:userId/role` |
 | `POST /api/v1/card-change-requests` |
+| `POST /api/v1/role-change-requests/:id/decision` |
 | `POST /api/v1/events/:eventId/registration` |
 | `POST /api/v1/tasks/:taskId/submission` |
 | `PUT /api/v1/trackers/quran/:day` |

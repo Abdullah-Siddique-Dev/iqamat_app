@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { session } from '@/session/session';
 import { publicRequest, request } from './client';
 
-const ME = ['me'];
+export const ME = ['me'];
 const nothing = z.unknown();
 
 /** The signed-in person. `pending` people are asked about again, so approval shows without a restart. */

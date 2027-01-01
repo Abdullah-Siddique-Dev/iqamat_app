@@ -199,7 +199,11 @@ Source: `PDF`, or `OLD` = behaviour of `schema.sql`.
 | Request role change or removal | HR Head; MD decides | PDF |
 | Set card, decide card request | MD, `assign_cards` | OLD |
 | Request card change | Approved user; new card; none pending; 7 days since last change | PDF, OLD |
-| Delete user, grant permission | MD | PDF |
+| Delete user, grant permission | MD; never the MD account (F2) | PDF |
+| Ask for deletion of the own account | Approved user except the MD; can be withdrawn | Owner (Q21) |
+| Own role or card through an extra permission | Nobody; only the MD changes their own card | F2, F3 |
+| `assign_roles` for HR Head, HR Member | Never: HR role changes always need the MD | PDF F3 |
+| List members | MD, DG, HR Head, `view_all_members`, `assign_roles`, `assign_cards` | PDF §6.6, OLD |
 | Add, rename department; set head and Trainee | MD | Owner |
 | Manage department members, set Representative | MD | OLD |
 | Department membership | Committee, HR Member; several allowed. Committee not in HR; HR Member only in HR | Owner |

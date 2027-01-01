@@ -33,12 +33,24 @@ export const fail = (status: number, code: string, details?: object[]): Answer =
   body: { error: { code, message: code, ...(details && { details }) } },
 });
 
+const nothingAllowed: Me['can'] = {
+  listMembers: false,
+  decideSignUps: false,
+  setRoles: false,
+  setCards: false,
+  requestRoleChanges: false,
+  decideRoleRequests: false,
+  renameCards: false,
+  viewHistory: false,
+  deleteUsers: false,
+};
 export const person = (changes: Partial<Me> = {}): Me => ({
   id: '0d3f8a3e-6c1b-4a52-9a55-0f6a2f1f7c11',
   email: 'amina@gmail.com',
   fullName: 'Amina',
   status: 'pending',
   roleKey: null,
+  can: nothingAllowed,
   ...changes,
 });
 export const sessionFor = (user: Me): Session => ({ accessToken: 'access-1', refreshToken: 'refresh-1', user });

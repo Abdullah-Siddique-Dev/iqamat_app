@@ -1,18 +1,20 @@
-import type { CardOption, Me } from '@iqamat/contracts';
+import type { CardOption } from '@iqamat/contracts';
 import type { Db } from '../../db/db';
+import type { Actor } from '../users/users.policy';
 import type { CodePurpose } from './codes';
 import { REFRESH_DAYS } from './tokens';
 
-const ME_COLUMNS = 'u.id, u.email, u.full_name as "fullName", u.status, u.role_key as "roleKey"';
+const ACTOR_COLUMNS = `u.id, u.email, u.full_name as "fullName", u.status, u.role_key as "roleKey",
+  array(select p.permission from user_permissions p where p.user_id = u.id) as permissions`;
 
-export interface Account extends Me {
+export interface Account extends Actor {
   emailVerified: boolean;
   passwordHash: string | null;
 }
 
 export async function findAccount(db: Db, email: string): Promise<Account | null> {
   const { rows } = await db.query<Account>(
-    `select ${ME_COLUMNS}, u.email_verified_at is not null as "emailVerified", c.password_hash as "passwordHash"
+    `select ${ACTOR_COLUMNS}, u.email_verified_at is not null as "emailVerified", c.password_hash as "passwordHash"
      from users u left join user_credentials c on c.user_id = u.id
      where lower(u.email) = lower($1)`,
     [email],
@@ -21,9 +23,9 @@ export async function findAccount(db: Db, email: string): Promise<Account | null
 }
 
 /** The person behind an access token, if that session still has a live refresh token. */
-export async function findSessionUser(db: Db, userId: string, sessionId: string): Promise<Me | null> {
-  const { rows } = await db.query<Me>(
-    `select ${ME_COLUMNS} from users u
+export async function findSessionUser(db: Db, userId: string, sessionId: string): Promise<Actor | null> {
+  const { rows } = await db.query<Actor>(
+    `select ${ACTOR_COLUMNS} from users u
      where u.id = $1 and exists (
        select 1 from refresh_tokens t
        where t.family_id = $2 and t.user_id = u.id
